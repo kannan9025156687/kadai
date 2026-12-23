@@ -19,8 +19,10 @@
     if (s.town) bits.push(esc(s.town));
     if (s.count) bits.push(s.count + " பொருட்கள்");
     return '<a class="scard" href="shop.html?shop=' + encodeURIComponent(s.slug) + '" data-theme="' + esc(s.theme) + '">' +
-      '<div class="scard-band"></div>' +
-      '<div class="scard-mono">' + esc(initial(s.name)) + "</div>" +
+      '<div class="scard-band' + (s.cover ? ' has-cover" style="--cover-img:url(&quot;' + esc(s.cover) + '&quot;)' : '') + '"></div>' +
+      '<div class="scard-mono">' +
+        (s.logo ? '<img src="' + esc(s.logo) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : esc(initial(s.name))) +
+      "</div>" +
       '<div class="scard-body">' +
         '<h2 class="scard-name">' + esc(s.name) + "</h2>" +
         (s.tagline ? '<p class="scard-tag">' + esc(s.tagline) + "</p>" : "") +

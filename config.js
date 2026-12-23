@@ -8,7 +8,7 @@ window.APP_CONFIG = {
 
   // Apps Script web-app URL (ends with /exec). Leave "" to read the
   // Sheet directly instead. Filled in once the web app is deployed.
-  API_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbwj5gZFt94mWVZJN1j_vzvyLzIx6ZKch9AabEp38AqU0uBPeBL4pOR6aWXXR9Ev5tfW/exec",
 
   // Where "← கடைகள்" and the home page live.
   HOME: "index.html"

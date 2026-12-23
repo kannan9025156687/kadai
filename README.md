@@ -49,8 +49,8 @@ Spreadsheet: **Kadai Shops**
 | `open` | `YES` or `NO` — `NO` shows a closed notice and stops orders |
 | `area` | landmark / area shown in the shop header |
 | `note` | small line above the Order button (e.g. cash on delivery) |
-| `logo` | optional image URL (not used yet) |
-| `cover` | optional image URL (not used yet) |
+| `logo` | optional logo image URL — shown as the shop's badge instead of its first letter |
+| `cover` | optional **banner image URL** — becomes the shop's header photo (and the photo on its card) |
 
 ### Tab `products` — one row per item
 
@@ -67,6 +67,23 @@ Spreadsheet: **Kadai Shops**
 | `emoji` | picture until a real photo exists |
 | `image` | optional photo URL — when filled, it replaces the emoji |
 | `available` | `YES` or `NO` |
+
+## Banner and logo
+
+Each shop carries its own look through three fields, set per shop and only for that shop:
+
+- `cover` — the banner photo. A wide photo works best (1200×800 or bigger, landscape). It is
+  the shop's own photo; the site does not design one for them. Put a public image URL here
+  (GitHub, their website, Google Drive "anyone with link", any image host).
+- `logo` — the shop's logo image URL. Without it the page shows the first letter of the name
+  in the shop's colour.
+- `theme` — `saffron`, `forest`, `indigo`, `maroon`. Drives the whole colour scheme.
+
+With no banner the header falls back to the shop's own colour gradient, so a shop never
+looks empty or broken while the shopkeeper is still sending their photo.
+
+The sample banner on `arul-jothi` is one of Kannan's own food photos, used as a placeholder
+until that shop supplies its real photo.
 
 ## Adding a third shop
 

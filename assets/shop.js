@@ -84,7 +84,13 @@
         esc(Kadai.prettyPhone(shop.whatsapp)) + "</a>");
     }
 
-    $("hero").innerHTML =
+    var hero = $("hero");
+    hero.className = "hero" + (shop.cover ? " has-cover" : "");
+    hero.innerHTML =
+      (shop.cover
+        ? '<div class="hero-bg" style="background-image:url(&quot;' + esc(shop.cover) + '&quot;)"></div>' +
+          '<div class="hero-veil"></div>'
+        : "") +
       '<div class="hero-in">' +
         '<div class="hero-top">' +
           '<a class="back" href="index.html">← கடைகள்</a>' +
@@ -93,7 +99,9 @@
             : '<span class="chip stop">இப்போது மூடப்பட்டுள்ளது</span>') +
         "</div>" +
         '<div class="hero-body">' +
-          '<div class="mono">' + esc(shop.name.charAt(0)) + "</div>" +
+          (shop.logo
+            ? '<img class="mono-img" src="' + esc(shop.logo) + '" alt="">'
+            : '<div class="mono">' + esc(shop.name.charAt(0)) + "</div>") +
           "<h1>" + esc(shop.name) + "</h1>" +
           (shop.nameEn ? '<div class="hero-en">' + esc(shop.nameEn) + "</div>" : "") +
           (shop.tagline ? '<p class="tag">' + esc(shop.tagline) + "</p>" : "") +
