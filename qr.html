@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR · KADAI</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322150C'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23E0A030' text-anchor='middle'%3E%E0%AE%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .qrpage{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+  .qrpage h1{font-family:var(--font-display);font-size:22px;margin:14px 0 2px}
+  .qrpage .sub{color:var(--muted);font-size:13.5px;margin:0 0 20px}
+  .qrcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow-1)}
+  .qrcard img{width:100%;height:auto;border-radius:10px}
+  .qrlink{margin:16px 0 0;font-size:12.5px;color:var(--muted);word-break:break-all;
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .qrbtns{display:flex;gap:10px;margin-top:16px}
+  .qrbtns a,.qrbtns button{flex:1;text-align:center;padding:13px 14px;border-radius:13px;font-weight:700;font-size:14px}
+  .qrbtns .primary{background:var(--accent);color:#fff}
+  .qrbtns .ghost{background:#fff;border:1px solid var(--line)}
+  .qrpick{display:grid;gap:10px;margin-top:8px}
+  .qrpick a{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600}
+  @media print{.qrbtns,.foot,.back{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="qrpage" id="app">
+  <a class="back" href="index.html" style="font-size:13px;font-weight:600;color:var(--muted)">← கடைகள்</a>
+  <p class="sub">QR ஏற்றுகிறது…</p>
+</div>
+<script src="config.js"></script>
+<script src="assets/data.js"></script>
+<script>
+(function () {
+  var slug = new URLSearchParams(location.search).get("shop") || "";
+  var app = document.getElementById("app");
+  var origin = location.href.replace(/qr\.html.*$/, "");
+
+  Kadai.getShops().then(function (shops) {
+    if (!slug) {
+      app.innerHTML = '<h1>ஒரு கடையைத் தேர்ந்தெடுங்கள்</h1><p class="sub">ஒவ்வொரு கடைக்கும் தனி QR.</p>' +
+        '<div class="qrpick">' + shops.map(function (s) {
+          return '<a href="qr.html?shop=' + encodeURIComponent(s.slug) + '">' + s.name + " →</a>";
+        }).join("") + "</div>";
+      return;
+    }
+    var shop = shops.filter(function (s) { return s.slug === slug; })[0];
+    if (!shop) { app.innerHTML = '<h1>இந்தக் கடை இல்லை</h1>'; return; }
+    var link = origin + "shop.html?shop=" + encodeURIComponent(slug);
+    document.title = shop.name + " · QR";
+    app.innerHTML =
+      '<a class="back" href="index.html" style="font-size:13px;font-weight:600;color:var(--muted)">← கடைகள்</a>' +
+      "<h1>" + shop.name + "</h1>" +
+      '<p class="sub">' + (shop.town || "") + " · ஸ்கேன் செய்து ஆர்டர் செய்யுங்கள்</p>" +
+      '<div class="qrcard"><img src="qr/' + slug + '.png" alt="' + shop.name + ' QR"></div>' +
+      '<p class="qrlink">' + link + "</p>" +
+      '<div class="qrbtns"><button class="primary" onclick="window.print()">Print / Save</button>' +
+      '<a class="ghost" href="shop.html?shop=' + encodeURIComponent(slug) + '">கடையைத் திற</a></div>';
+  }).catch(function () {
+    app.innerHTML = '<h1>ஏற்ற முடியவில்லை</h1>';
+  });
+})();
+</script>
+</body>
+</html>

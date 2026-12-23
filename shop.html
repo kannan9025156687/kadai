@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>மெனு</title>
+<meta name="description" content="மெனுவில் இருந்து பொருட்களைத் தேர்ந்தெடுத்து, WhatsApp-ல் நேரடியாக ஆர்டர் செய்யுங்கள்.">
+<meta name="theme-color" content="#22150C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322150C'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23E0A030' text-anchor='middle'%3E%E0%AE%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="page-shop" data-theme="saffron">
+
+<header class="hero" id="hero"></header>
+<div id="notice"></div>
+
+<nav class="cats" id="cats" aria-label="மெனு பிரிவுகள்"></nav>
+
+<main class="menu" id="menu" aria-live="polite"></main>
+
+<footer class="foot">
+  <div class="foot-links">
+    <a href="index.html">எல்லா கடைகளும்</a>
+  </div>
+  <p>ஆர்டர் WhatsApp-ல் திறக்கும் — நீங்கள் Send அழுத்தினால் மட்டுமே கடைக்காரருக்குச் செல்லும். இணையத்தில் பணம் எதுவும் செலுத்த வேண்டாம்; பொருள் வந்ததும் கடைக்காரருக்குப் பணம் கொடுக்கலாம்.</p>
+  <div class="foot-brand">KADAI · கடை</div>
+</footer>
+
+<div class="cartbar" id="cartbar">
+  <div class="cartbar-in" id="openCart" role="button" tabindex="0" aria-label="கார்ட் பார்க்க">
+    <div class="cartbar-n" id="barN">0</div>
+    <div class="cartbar-t">
+      <div class="cartbar-total" id="barTotal">₹0</div>
+      <div class="cartbar-sub" id="barSub"></div>
+    </div>
+    <div class="cartbar-go">கார்ட் →</div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet-wrap" id="sheetWrap"></div>
+
+<script src="config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/shop.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>கடைகள் · KADAI</title>
+<meta name="description" content="ஒரே இணையம், பல கடைகள். உங்கள் ஊர் கடைகளில் இருந்து நேரடியாக WhatsApp-ல் ஆர்டர் செய்யுங்கள்.">
+<meta name="theme-color" content="#22150C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322150C'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23E0A030' text-anchor='middle'%3E%E0%AE%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="page-home">
+
+<header class="home-head">
+  <div class="wordmark">
+    <span class="wm-ta">கடை</span>
+    <span class="wm-en">Kadai</span>
+  </div>
+  <p class="home-sub">ஒரே இணையம் · பல கடைகள்</p>
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path>
+    </svg>
+    <input id="q" type="search" placeholder="கடையைத் தேடுங்கள்" aria-label="கடையைத் தேடுங்கள்">
+  </label>
+</header>
+
+<main class="shop-list" id="shops" aria-live="polite"></main>
+
+<footer class="foot">
+  <p>ஒவ்வொரு கடையின் ஆர்டரும் அந்தக் கடையின் WhatsApp-க்கே நேரடியாகச் செல்லும். இணையத்தில் பணம் எதுவும் செலுத்த வேண்டாம் — பொருள் வந்ததும் கடைக்காரருக்குப் பணம் கொடுக்கலாம்.</p>
+  <div class="foot-brand">KADAI · கடை</div>
+</footer>
+
+<script src="config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

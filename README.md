@@ -1,2 +1,93 @@
-# kadai
-Kadai — one site, many shops. WhatsApp order pages driven by one Google Sheet.
+# KADAI — ஒரே இணையம், பல கடைகள்
+
+One static site that serves **many shops**. Every shop gets its own link and its own QR
+code, and all of a shop's content — name, tagline, town, WhatsApp number, delivery line,
+hours and the whole menu — comes from rows in **one Google Sheet**. Adding a shop means
+adding rows in the Sheet. The site is never redeployed.
+
+Live: <https://kannan9025156687.github.io/kadai/>
+
+## How a customer uses it
+
+1. Opens the shop's link or scans its QR.
+2. Adds items to the cart (quantity, running total).
+3. Taps **Order Now** → WhatsApp opens with the order already written out, addressed to
+   that shop's number. The customer presses Send.
+4. No online payment anywhere. The customer pays the shop on delivery.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The shop directory (all shops from the Sheet) |
+| `shop.html` | One shop: `shop.html?shop=<slug>` |
+| `config.js` | The only file to edit: Sheet ID and Apps Script URL |
+| `assets/` | CSS, data layer, page scripts |
+| `backend/Code.gs` | The Apps Script web app that turns the Sheet into JSON |
+| `qr/<slug>.png` | Printable QR card for that shop |
+| `qr/<slug>-qr.png` | Just the QR image |
+
+## The Google Sheet
+
+Spreadsheet: **Kadai Shops**
+<https://docs.google.com/spreadsheets/d/1dhmJwVJYrHqBWl8Dtw5d41bkUX2ShaciVKRwLhc0B0w/edit>
+
+### Tab `shops` — one row per shop
+
+| column | meaning |
+| --- | --- |
+| `slug` | short name used in the link, lowercase, hyphens only (e.g. `arul-jothi`) |
+| `name` | shop name as it appears on the page |
+| `name_en` | English name, shown small under the name |
+| `tagline` | one line under the name |
+| `tagline_en` | English tagline (not shown yet, kept for later) |
+| `town` | town name |
+| `whatsapp` | order number; 10 digits is fine, the page adds 91 |
+| `theme` | `saffron`, `forest`, `indigo` or `maroon` — the shop's colours |
+| `delivery` | delivery line (time, radius) |
+| `hours` | opening hours |
+| `open` | `YES` or `NO` — `NO` shows a closed notice and stops orders |
+| `area` | landmark / area shown in the shop header |
+| `note` | small line above the Order button (e.g. cash on delivery) |
+| `logo` | optional image URL (not used yet) |
+| `cover` | optional image URL (not used yet) |
+
+### Tab `products` — one row per item
+
+| column | meaning |
+| --- | --- |
+| `shop` | the shop's `slug` — this is what links the item to the shop |
+| `id` | short code, unique inside that shop (e.g. `idly`) |
+| `category` | menu section heading |
+| `name` | item name |
+| `name_en` | English name, shown small |
+| `desc` | one or two lines of description |
+| `price` | number, no ₹ symbol |
+| `unit` | portion, e.g. `4 எண்ணம்`, `1 தட்டு` |
+| `emoji` | picture until a real photo exists |
+| `image` | optional photo URL — when filled, it replaces the emoji |
+| `available` | `YES` or `NO` |
+
+## Adding a third shop
+
+Two steps, no code:
+
+1. In the **shops** tab add one row, e.g.
+
+   ```
+   madurai-mess | மதுரை மெஸ் | Madurai Mess | சுடச்சுட வீட்டு உணவு | Home style meals | மதுரை | 919025156687 | indigo | 30 நிமிடத்தில் · 4 கி.மீ வரை | காலை 11:00 – இரவு 10:00 | YES | தல்லாக்குளம், மதுரை | பணம் டெலிவரியில் மட்டும் | |
+   ```
+
+2. In the **products** tab add that shop's items with `madurai-mess` in the `shop` column.
+
+The shop appears on the home page immediately, at
+`shop.html?shop=madurai-mess`. Make its QR at `qr.html` (or with the generator script).
+
+## Backend
+
+`backend/Code.gs` is deployed as an Apps Script web app (Execute as: me, Who has access:
+Anyone). `config.js` holds its `/exec` URL. If `API_URL` is empty the site reads the Sheet
+directly through Google's public JSON endpoint, which needs the Sheet to be shared as
+"anyone with the link — viewer".
+
+Not built yet (phase 2): logins, payments, an order dashboard, shop self-signup.
