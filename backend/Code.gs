@@ -3,8 +3,11 @@
  *
  * GET  ?tab=shops|products          public catalogue (secret columns removed)
  * GET  ?action=orders&t=TOKEN       one shop's orders (token identifies the shop)
- * POST {action:'order', order:{...}}         save a new order
- * POST {action:'done', t:TOKEN, order_id:ID} mark one order done
+ * POST {action:'order', order:{...}}                  save a draft order
+ * POST {action:'status', t, order_id, status}         draft -> arrived -> done
+ *
+ * A saved row is only a draft: the customer still has to press Send in
+ * WhatsApp. The shop marks it arrived once the real message is in.
  *
  * Deploy: Deploy > New deployment > Web app
  *         Execute as: Me   -   Who has access: Anyone
@@ -14,14 +17,14 @@ var SHEET_ID = '1dhmJwVJYrHqBWl8Dtw5d41bkUX2ShaciVKRwLhc0B0w';
 var TABS = ['shops', 'products'];
 var ORDERS = 'orders';
 var SITE = 'https://kannan9025156687.github.io/kadai/';
-var SECRET_COLS = ['token', 'orders_link'];
+var SECRET_COLS = ['token', 'orders_link', 'password_hash'];
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
   var out;
   try {
     if (p.action === 'orders') {
-      out = listOrders_(String(p.t || ''));
+      out = listOrders_(String(p.t || ''), String(p.p || ''));
     } else {
       var tab = p.tab ? String(p.tab).toLowerCase() : '';
       if (TABS.indexOf(tab) < 0) throw new Error('unknown tab');
@@ -39,8 +42,9 @@ function doPost(e) {
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (body.action === 'order') out = saveOrder_(body.order || {});
-    else if (body.action === 'done') out = markDone_(String(body.t || ''), String(body.order_id || ''));
-    else out = { ok: false, error: 'unknown action' };
+    else if (body.action === 'status') {
+      out = setStatus_(String(body.t || ''), String(body.p || ''), String(body.order_id || ''), String(body.status || ''));
+    } else out = { ok: false, error: 'unknown action' };
   } catch (err) {
     out = { ok: false, error: String(err && err.message ? err.message : err) };
   }
@@ -89,8 +93,8 @@ function strip_(rows) {
   });
 }
 
-function listOrders_(t) {
-  var shop = shopByToken_(t);
+function listOrders_(t, p) {
+  var shop = auth_(t, p);
   if (!shop) return { ok: false, error: 'bad token' };
   var slug = String(shop.slug || '');
   var list = readTab_(ORDERS).filter(function (r) {
@@ -105,7 +109,8 @@ function listOrders_(t) {
       items: String(r.items || ''),
       total: Number(r.total || 0),
       at: String(r.created_at || ''),
-      status: String(r.status || 'new'),
+      status: String(r.status || 'draft'),
+      arrived_at: String(r.arrived_at || ''),
       done_at: String(r.done_at || '')
     };
   }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
@@ -145,7 +150,8 @@ function saveOrder_(o) {
       items,
       Number(o.total || 0),
       now_(),
-      'new',
+      'draft',
+      '',
       ''
     ]);
     return { ok: true, order_id: id };
@@ -154,16 +160,20 @@ function saveOrder_(o) {
   }
 }
 
-function markDone_(t, id) {
-  var shop = shopByToken_(t);
+// draft -> arrived -> done. Nothing here ever claims the shop received the
+// order: only the shopkeeper tapping "arrived" says that.
+function setStatus_(t, p, id, target) {
+  var shop = auth_(t, p);
   if (!shop) return { ok: false, error: 'bad token' };
   if (!id) return { ok: false, error: 'no order' };
+  if (target !== 'arrived' && target !== 'done') return { ok: false, error: 'bad status' };
   var sh = sheet_(ORDERS);
   var values = sh.getDataRange().getValues();
   var head = header_(values);
   var iId = head.indexOf('order_id');
   var iShop = head.indexOf('shop');
   var iStatus = head.indexOf('status');
+  var iArrived = head.indexOf('arrived_at');
   var iDone = head.indexOf('done_at');
   if (iId < 0 || iShop < 0 || iStatus < 0) return { ok: false, error: 'orders tab layout' };
   var lock = LockService.getScriptLock();
@@ -171,9 +181,10 @@ function markDone_(t, id) {
   try {
     for (var i = 1; i < values.length; i++) {
       if (String(values[i][iId]) === id && String(values[i][iShop]) === String(shop.slug || '')) {
-        sh.getRange(i + 1, iStatus + 1).setValue('done');
-        if (iDone >= 0) sh.getRange(i + 1, iDone + 1).setValue(now_());
-        return { ok: true };
+        sh.getRange(i + 1, iStatus + 1).setValue(target);
+        if (target === 'arrived' && iArrived >= 0) sh.getRange(i + 1, iArrived + 1).setValue(now_());
+        if (target === 'done' && iDone >= 0) sh.getRange(i + 1, iDone + 1).setValue(now_());
+        return { ok: true, status: target };
       }
     }
     return { ok: false, error: 'not found' };
@@ -182,7 +193,18 @@ function markDone_(t, id) {
   }
 }
 
-/* ---------- helpers ---------- */
+/* ---------- auth seam ---------- */
+
+// Every orders call comes through here. Today the token alone identifies the
+// shop; a per-shop password later means reading shops.password_hash and
+// comparing it here, with the page sending the same "p" it already sends.
+function auth_(t, p) {
+  var shop = shopByToken_(t);
+  if (!shop) return null;
+  var hash = String(shop.password_hash || '').trim();
+  if (hash && String(p || '') !== hash) return null;
+  return shop;
+}
 
 function shopByToken_(t) {
   t = String(t || '').trim();
@@ -194,9 +216,8 @@ function shopByToken_(t) {
   return null;
 }
 
-// Every shop needs its own secret token. A row without one gets one the
-// first time the site reads the shops tab, so adding a shop stays a
-// single row in the Sheet.
+/* ---------- helpers ---------- */
+
 function ensureTokens_(sh, head, values) {
   var ti = head.indexOf('token');
   var li = head.indexOf('orders_link');

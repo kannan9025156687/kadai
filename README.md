@@ -121,8 +121,15 @@ an order.
 | `items` | `2 x Idly (4 nos) = Rs 60 | 1 x Dosai = Rs 50` |
 | `total` | order total |
 | `created_at` | `2026-12-23 10:28 IST` |
-| `status` | `new` or `done` |
+| `status` | `draft` -> `arrived` -> `done` |
+| `arrived_at` | when the shop confirmed the WhatsApp message |
 | `done_at` | when the shop tapped done |
+
+**A saved row is not a delivered order.** The row is written the moment the customer
+taps Order, but the order only reaches the shop if the customer then presses Send in
+WhatsApp. So the row starts as `draft`, the shop's list says plainly in Tamil that it
+came from the website and to check WhatsApp before cooking, and only the shopkeeper can
+move it to `arrived` (real message seen) and then `done`.
 
 ### Each shop's private order list
 
@@ -137,6 +144,9 @@ blocked in `robots.txt`.
 - Adding a shop needs no extra work: the first time the site reads the shops tab, an
   empty `token`/`orders_link` pair is filled in automatically.
 - Treat the link like a key. Anyone who has it can see and close that shop's orders.
+- A per-shop password can sit on top without a rebuild: every orders call already goes
+  through one `auth_()` in the script and already sends an optional `p` from the page.
+  Adding `password_hash` to the shops tab and comparing it in `auth_()` is the whole job.
 
 Not built yet: logins, online payments, shop self-signup, editing the menu from the order
 page, and printing.
