@@ -243,15 +243,15 @@ function saveLead_(l) {
     var head = header_(values);
     var iPad = head.indexOf('phone');
     var iAt = head.indexOf('created_at');
-    var now = new Date();
+    var nowWall = wallNow_();
     for (var i = values.length - 1; i >= 1; i--) {
       if (iPad >= 0 && String(values[i][iPad]).replace(/[^0-9]/g, '').slice(-10) === phone) {
-        var when = values[i][iAt];
-        if (when instanceof Date && (now - when) < 10 * 60 * 1000) return { ok: true, duplicate: true };
+        var when = ts_(values[i][iAt]);
+        if (when && (nowWall - when) < 10 * 60 * 1000) return { ok: true, duplicate: true };
       }
     }
     var row = {
-      created_at: new Date(),
+      created_at: now_(),
       shop_name: shop,
       owner_name: owner,
       phone: phone,
@@ -273,6 +273,18 @@ function leadsSheet_() {
   sh = ss.insertSheet(LEADS);
   sh.appendRow(['created_at', 'shop_name', 'owner_name', 'phone', 'town', 'source', 'status']);
   return sh;
+}
+
+// "2026-12-23 14:11 IST" (and older Date cells) as IST wall-clock milliseconds.
+function ts_(v) {
+  if (v instanceof Date) return v.getTime() + 19800000;
+  var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  if (!m) return 0;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+}
+
+function wallNow_() {
+  return Date.now() + 19800000;
 }
 
 function cut_(s, n) {

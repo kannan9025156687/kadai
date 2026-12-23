@@ -518,3 +518,5 @@ input,textarea,select{font:inherit;color:inherit}
   .mk-h1{font-size:38px}
   .mk-demo-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 }
+
+.mk-form[hidden],.mk-thanks[hidden]{display:none!important}
