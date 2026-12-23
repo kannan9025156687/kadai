@@ -3,40 +3,175 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>கடைகள் · KADAI</title>
-<meta name="description" content="ஒரே இணையம், பல கடைகள். உங்கள் ஊர் கடைகளில் இருந்து நேரடியாக WhatsApp-ல் ஆர்டர் செய்யுங்கள்.">
+<title>KADAI · உங்கள் கடைக்கு WhatsApp ஆர்டர் பக்கம்</title>
+<meta name="description" content="உங்கள் கடையை ஆன்லைனுக்கு கொண்டு வாருங்க. எளிமையான WhatsApp ஆர்டர், மிகக் குறைந்த விலையில். மாதம் ₹49, வருடம் ₹499.">
 <meta name="theme-color" content="#22150C">
+<meta property="og:title" content="KADAI · உங்கள் கடைக்கு WhatsApp ஆர்டர் பக்கம்">
+<meta property="og:description" content="சொந்தப் பக்கம், சொந்த QR, ஆர்டர் நேரடியாக உங்கள் WhatsApp-க்கு. மாதம் ₹49.">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322150C'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23E0A030' text-anchor='middle'%3E%E0%AE%95%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
-<body class="page-home">
+<body class="page-market" data-theme="saffron">
 
-<header class="home-head">
-  <div class="wordmark">
-    <span class="wm-ta">கடை</span>
-    <span class="wm-en">Kadai</span>
+<header class="mk-head">
+  <div class="mk-head-in">
+    <a class="mk-mark" href="index.html">
+      <span class="mk-mark-ta">கடை</span>
+      <span class="mk-mark-en">KADAI</span>
+    </a>
+    <a class="mk-head-link" href="shops.html">கடைகள்</a>
   </div>
-  <p class="home-sub">ஒரே இணையம் · பல கடைகள்</p>
-  <label class="search">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path>
-    </svg>
-    <input id="q" type="search" placeholder="கடையைத் தேடுங்கள்" aria-label="கடையைத் தேடுங்கள்">
-  </label>
 </header>
 
-<main class="shop-list" id="shops" aria-live="polite"></main>
+<main class="mk-main">
 
-<footer class="foot">
-  <p>ஒவ்வொரு கடையின் ஆர்டரும் அந்தக் கடையின் WhatsApp-க்கே நேரடியாகச் செல்லும். இணையத்தில் பணம் எதுவும் செலுத்த வேண்டாம் — பொருள் வந்ததும் கடைக்காரருக்குப் பணம் கொடுக்கலாம்.</p>
-  <div class="foot-brand">KADAI · கடை</div>
+  <section class="mk-hero">
+    <div class="mk-hero-bg" aria-hidden="true"></div>
+    <div class="mk-hero-in">
+      <p class="mk-kicker">கடைகளுக்கான ஆர்டர் பக்கம்</p>
+      <h1 class="mk-h1">உங்கள் கடையை<br>ஆன்லைனுக்கு<br>கொண்டு வாருங்க</h1>
+      <p class="mk-sub">எளிமையான WhatsApp ஆர்டர். மிகக் குறைந்த விலையில்.</p>
+      <div class="mk-cta-row">
+        <a class="mk-cta" href="#join">இலவசமாகத் தொடங்குங்கள்</a>
+        <a class="mk-cta-ghost" href="#demos">உதாரணக் கடையைப் பாருங்கள்</a>
+      </div>
+      <p class="mk-trust">முதல் 10 கடைகளுக்கு ஒரு மாதம் முழுவதும் இலவசம்.</p>
+    </div>
+  </section>
+
+  <section class="mk-price" aria-labelledby="mk-price-h">
+    <h2 class="mk-h2" id="mk-price-h">விலை</h2>
+    <div class="mk-plans">
+      <div class="mk-plan main">
+        <span class="mk-plan-tag">சிறந்த தேர்வு</span>
+        <div class="mk-plan-amt"><span class="mk-rs">₹</span>499<span class="mk-per">/ வருடம்</span></div>
+        <p class="mk-plan-note">இரண்டு மாதம் இலவசம் · மாதம் ₹49-க்குப் பதிலாக</p>
+      </div>
+      <div class="mk-plan">
+        <div class="mk-plan-amt small"><span class="mk-rs">₹</span>49<span class="mk-per">/ மாதம்</span></div>
+        <p class="mk-plan-note">மாதம் மாதம் செலுத்த விரும்பினால்</p>
+      </div>
+    </div>
+    <p class="mk-price-foot">மறைவான கட்டணம் இல்லை. ஆர்டர் ஒன்றுக்கும் கமிஷன் இல்லை.</p>
+  </section>
+
+  <section class="mk-what" aria-labelledby="mk-what-h">
+    <h2 class="mk-h2" id="mk-what-h">என்ன கிடைக்கும்</h2>
+    <ul class="mk-list">
+      <li>
+        <span class="mk-ico">🪪</span>
+        <div><b>உங்கள் கடைக்கு சொந்தப் பக்கம்</b>
+        <small>பெயர், படம், பொருட்கள், விலை, நேரம் — எல்லாம் உங்களுடையது. தனி லிங்க், தனி QR.</small></div>
+      </li>
+      <li>
+        <span class="mk-ico">💬</span>
+        <div><b>ஆர்டர் நேரடியாக உங்கள் WhatsApp-க்கு</b>
+        <small>வாடிக்கையாளர் Send அழுத்தினால் ஆர்டர் உங்கள் ஃபோனுக்கே வரும். நடுவில் யாரும் இல்லை.</small></div>
+      </li>
+      <li>
+        <span class="mk-ico">📋</span>
+        <div><b>ஆர்டர் பட்டியல் ஒரு லிங்க்கில்</b>
+        <small>யார் என்ன ஆர்டர் செய்தார்கள், எது வந்தது, எது முடிந்தது — ஒரே பக்கத்தில் பார்த்துக் கொள்ளலாம்.</small></div>
+      </li>
+      <li>
+        <span class="mk-ico">📱</span>
+        <div><b>வாடிக்கையாளருக்கு ஆப் தேவையில்லை</b>
+        <small>லிங்க்கைத் திறந்து, பொருளைத் தேர்ந்தெடுத்து, WhatsApp-ல் அனுப்பினால் போதும்.</small></div>
+      </li>
+      <li>
+        <span class="mk-ico">💵</span>
+        <div><b>ஆன்லைன் பணம் செலுத்த வேண்டாம்</b>
+        <small>பணம் டெலிவரியில். கார்டு, UPI, கணக்கு — எதுவும் இணைக்க வேண்டாம்.</small></div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="mk-demos" id="demos" aria-labelledby="mk-demos-h">
+    <h2 class="mk-h2" id="mk-demos-h">நேரில் பாருங்கள்</h2>
+    <p class="mk-lead">இவை இரண்டும் உண்மையான மாதிரிக் கடைகள். தட்டி, ஒரு பொருளை ஆர்டர் செய்து பாருங்கள் — நீங்கள் பெறப்போவது இதுதான்.</p>
+    <div class="mk-demo-list" id="mkDemos">
+      <a class="mk-demo" href="shop.html?shop=arul-jothi">
+        <span class="mk-demo-band" style="--cover-img:url('img/banner-arul-jothi.jpg')"></span>
+        <span class="mk-demo-body">
+          <b>அருள்ஜோதி டிபன் சென்டர்</b>
+          <small>பழனி · டிபன், இட்லி, பொங்கல்</small>
+          <span class="mk-demo-go">கடையைப் பாருங்கள் →</span>
+        </span>
+      </a>
+      <a class="mk-demo" href="shop.html?shop=karaikudi-suvai">
+        <span class="mk-demo-body only">
+          <b>காரைக்குடி சுவை உணவகம்</b>
+          <small>காரைக்குடி · மதிய உணவு, பிரியாணி</small>
+          <span class="mk-demo-go">கடையைப் பாருங்கள் →</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="mk-how" aria-labelledby="mk-how-h">
+    <h2 class="mk-h2" id="mk-how-h">எப்படி வேலை செய்கிறது</h2>
+    <ol class="mk-steps">
+      <li><span class="mk-step-n">1</span><div><b>படிவத்தை நிரப்புங்கள்</b><small>கடைப் பெயர், உங்கள் பெயர், ஃபோன் எண், ஊர். அவ்வளவுதான்.</small></div></li>
+      <li><span class="mk-step-n">2</span><div><b>நாங்கள் உங்களை அழைப்போம்</b><small>பொருட்கள், விலை, படம் எல்லாம் சேர்த்து பக்கத்தைத் தயார் செய்கிறோம்.</small></div></li>
+      <li><span class="mk-step-n">3</span><div><b>QR-ஐ ஒட்டுங்கள், ஆர்டர் வரும்</b><small>கடையில் QR-ஐ ஒட்டுங்கள். வாடிக்கையாளர் ஸ்கேன் செய்து ஆர்டர் செய்வார்கள்.</small></div></li>
+    </ol>
+  </section>
+
+  <section class="mk-join" id="join" aria-labelledby="mk-join-h">
+    <h2 class="mk-h2" id="mk-join-h">இலவசமாகத் தொடங்குங்கள்</h2>
+    <p class="mk-lead">நான்கு விவரம் கொடுங்கள். நாங்கள் உங்களை அழைக்கிறோம்.</p>
+    <form class="mk-form" id="mkForm" novalidate>
+      <div class="field">
+        <label for="f-shop">கடையின் பெயர் *</label>
+        <input id="f-shop" name="shop" autocomplete="organization" placeholder="எ.கா. அருள்ஜோதி டிபன் சென்டர்">
+      </div>
+      <div class="field">
+        <label for="f-owner">உங்கள் பெயர் *</label>
+        <input id="f-owner" name="owner" autocomplete="name" placeholder="எ.கா. முருகன்">
+      </div>
+      <div class="field">
+        <label for="f-phone">WhatsApp எண் *</label>
+        <input id="f-phone" name="phone" inputmode="numeric" autocomplete="tel" placeholder="10 இலக்கம்">
+      </div>
+      <div class="field">
+        <label for="f-town">ஊர் / பகுதி *</label>
+        <input id="f-town" name="town" autocomplete="address-level2" placeholder="எ.கா. பழனி">
+      </div>
+      <p class="mk-err" id="mkErr" role="alert"></p>
+      <button type="submit" class="mk-submit" id="mkSubmit">அனுப்புங்கள்</button>
+      <p class="mk-fine">இப்போதைக்கு எந்தப் பணமும் இல்லை. அழைத்த பிறகுதான் எதுவும் தொடங்கும்.</p>
+    </form>
+    <div class="mk-thanks" id="mkThanks" hidden>
+      <div class="mk-tick">✓</div>
+      <h3 id="mkThanksH">நன்றி!</h3>
+      <p>உங்கள் விவரம் எங்களுக்கு வந்துவிட்டது. ஒரு நாளுக்குள் உங்களை அழைக்கிறோம்.</p>
+      <p class="mk-thanks-sub">அதுவரை மாதிரிக் கடைகளைப் பாருங்கள்.</p>
+      <a class="mk-cta-ghost" href="shops.html">கடைகளைப் பாருங்கள்</a>
+    </div>
+  </section>
+
+  <section class="mk-faq" aria-labelledby="mk-faq-h">
+    <h2 class="mk-h2" id="mk-faq-h">அடிக்கடி கேட்கப்படும் கேள்விகள்</h2>
+    <details><summary>எனக்கு கணினி தெரியாது. முடியுமா?</summary><p>முடியும். நீங்கள் ஒரு படிவத்தில் விவரம் கொடுத்தால் போதும். மீதியை நாங்கள் செய்கிறோம். மாற்றம் வேண்டுமென்றால் ஃபோனிலிருந்தே சொல்லலாம்.</p></details>
+    <details><summary>வாடிக்கையாளர் பணம் எப்படிக் கொடுப்பார்?</summary><p>டெலிவரியில் நேரில். இணையத்தில் பணம் செலுத்தும் வசதி வேண்டாம் என்றே வைத்திருக்கிறோம் — அது சிக்கலைக் குறைக்கும்.</p></details>
+    <details><summary>ஆர்டர் எங்கே வரும்?</summary><p>உங்கள் கடையின் WhatsApp எண்ணுக்கு நேரடியாக வரும். தனி ஆர்டர் பட்டியல் லிங்க்கிலும் எல்லா ஆர்டரையும் பார்க்கலாம்.</p></details>
+    <details><summary>ஒரு வருடத்திற்குப் பிறகு?</summary><p>புதுப்பிக்க வேண்டாம் என்றால் நிறுத்திக்கொள்ளலாம். உங்கள் பக்கத்தையும் பொருட்களையும் நாங்கள் பிடித்து வைத்திருக்க மாட்டோம்.</p></details>
+  </section>
+
+</main>
+
+<footer class="mk-foot">
+  <div class="mk-foot-brand">KADAI · கடை</div>
+  <p>தமிழ்நாட்டுக் கடைகளுக்கான WhatsApp ஆர்டர் பக்கம்.</p>
+  <p class="mk-foot-links"><a href="shops.html">கடைகள்</a> · <a href="#join">தொடங்குங்கள்</a></p>
 </footer>
 
 <script src="config.js"></script>
 <script src="assets/data.js"></script>
-<script src="assets/home.js"></script>
+<script src="assets/market.js"></script>
 </body>
 </html>

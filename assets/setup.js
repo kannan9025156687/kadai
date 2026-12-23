@@ -404,8 +404,14 @@
       ctx.font = "600 26px Inter, sans-serif";
       ctx.fillText("K A D A I", W / 2, 96);
       ctx.fillStyle = ink;
-      ctx.font = "700 54px 'Noto Serif Tamil', sans-serif";
-      ctx.fillText(fit(ctx, name, W - 80), W / 2, 168);
+      var nm = String(name || "");
+      var nsz = 54;
+      ctx.font = "700 " + nsz + "px 'Noto Serif Tamil', sans-serif";
+      while (nsz > 30 && ctx.measureText(nm).width > W - 80) {
+        nsz -= 4;
+        ctx.font = "700 " + nsz + "px 'Noto Serif Tamil', sans-serif";
+      }
+      ctx.fillText(fit(ctx, nm, W - 80), W / 2, 168);
       ctx.fillStyle = "#7D6E62";
       ctx.font = "400 30px 'Noto Sans Tamil', sans-serif";
       if (shop.town) ctx.fillText(shop.town, W / 2, 214);

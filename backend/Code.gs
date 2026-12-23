@@ -5,6 +5,7 @@
  *   GET  ?tab=shops|products                      catalogue (secret columns removed)
  *   GET  ?action=orders&t=TOKEN                   one shop's orders
  *   POST {action:'order', order:{...}}            save a draft order
+ *   POST {action:'lead', lead:{...}}              shopkeeper lead from the marketing page
  *   POST {action:'status', t, order_id, status}   draft -> arrived -> done
  *
  * Owner (every call carries the admin key "k")
@@ -23,6 +24,7 @@ var SHEET_ID = '1dhmJwVJYrHqBWl8Dtw5d41bkUX2ShaciVKRwLhc0B0w';
 var TABS = ['shops', 'products'];
 var ORDERS = 'orders';
 var SETTINGS = 'settings';
+var LEADS = 'leads';
 var SITE = 'https://kannan9025156687.github.io/kadai/';
 var SECRET_COLS = ['token', 'orders_link', 'password_hash'];
 
@@ -52,6 +54,8 @@ function doPost(e) {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (b.action === 'order') {
       out = saveOrder_(b.order || {});
+    } else if (b.action === 'lead') {
+      out = saveLead_(b.lead || {});
     } else if (b.action === 'status') {
       out = setStatus_(String(b.t || ''), String(b.p || ''), String(b.order_id || ''), String(b.status || ''));
     } else if (!isAdmin_(b.k)) {
@@ -216,6 +220,63 @@ function setStatus_(t, p, id, target) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------- leads (public: the marketing page form) ---------- */
+
+function saveLead_(l) {
+  var shop = cut_(l.shop, 80);
+  var owner = cut_(l.owner, 60);
+  var town = cut_(l.town, 60);
+  var phone = String(l.phone || '').replace(/[^0-9]/g, '');
+  if (shop.length < 2) return { ok: false, error: 'no shop name' };
+  if (owner.length < 2) return { ok: false, error: 'no owner name' };
+  if (town.length < 2) return { ok: false, error: 'no town' };
+  if (phone.length === 12 && phone.indexOf('91') === 0) phone = phone.slice(2);
+  if (phone.length !== 10) return { ok: false, error: 'bad phone' };
+
+  var sh = leadsSheet_();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var values = sh.getDataRange().getValues();
+    var head = header_(values);
+    var iPad = head.indexOf('phone');
+    var iAt = head.indexOf('created_at');
+    var now = new Date();
+    for (var i = values.length - 1; i >= 1; i--) {
+      if (iPad >= 0 && String(values[i][iPad]).replace(/[^0-9]/g, '').slice(-10) === phone) {
+        var when = values[i][iAt];
+        if (when instanceof Date && (now - when) < 10 * 60 * 1000) return { ok: true, duplicate: true };
+      }
+    }
+    var row = {
+      created_at: now_(),
+      shop_name: shop,
+      owner_name: owner,
+      phone: phone,
+      town: town,
+      source: 'website',
+      status: 'new'
+    };
+    sh.appendRow(row_(head, row));
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function leadsSheet_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sh = ss.getSheetByName(LEADS);
+  if (sh) return sh;
+  sh = ss.insertSheet(LEADS);
+  sh.appendRow(['created_at', 'shop_name', 'owner_name', 'phone', 'town', 'source', 'status']);
+  return sh;
+}
+
+function cut_(s, n) {
+  return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 }
 
 /* ---------- shop + product writes ---------- */

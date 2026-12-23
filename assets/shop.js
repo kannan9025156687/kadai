@@ -93,7 +93,7 @@
         : "") +
       '<div class="hero-in">' +
         '<div class="hero-top">' +
-          '<a class="back" href="index.html">← கடைகள்</a>' +
+          '<a class="back" href="shops.html">← கடைகள்</a>' +
           (shop.open
             ? '<span class="chip ok"><span class="live"></span>இப்போது திறந்துள்ளது</span>'
             : '<span class="chip stop">இப்போது மூடப்பட்டுள்ளது</span>') +
@@ -417,7 +417,7 @@
     }).join("");
   }
 
-  if (!slug) { location.replace("index.html"); return; }
+  if (!slug) { location.replace("shops.html"); return; }
   skeleton();
 
   Kadai.getShop(slug).then(function (data) {
@@ -442,9 +442,9 @@
       "</div>";
   }).catch(function (err) {
     $("menu").innerHTML = '<p class="cart-empty">' + (err && err.message === "notfound"
-      ? "இந்தக் கடை இல்லை. <a href=\"index.html\" style=\"text-decoration:underline\">எல்லா கடைகளும்</a>"
+      ? "இந்தக் கடை இல்லை. <a href=\"shops.html\" style=\"text-decoration:underline\">எல்லா கடைகளும்</a>"
       : "மெனு ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.") + "</p>";
-    $("hero").innerHTML = '<div class="hero-in"><div class="hero-top"><a class="back" href="index.html">← கடைகள்</a></div>' +
+    $("hero").innerHTML = '<div class="hero-in"><div class="hero-top"><a class="back" href="shops.html">← கடைகள்</a></div>' +
       '<div class="hero-body"><h1>கடை</h1></div></div>';
   });
 })();

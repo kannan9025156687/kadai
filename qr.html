@@ -29,7 +29,7 @@
 </head>
 <body>
 <div class="qrpage" id="app">
-  <a class="back" href="index.html" style="font-size:13px;font-weight:600;color:var(--muted)">← கடைகள்</a>
+  <a class="back" href="shops.html" style="font-size:13px;font-weight:600;color:var(--muted)">← கடைகள்</a>
   <p class="sub">QR ஏற்றுகிறது…</p>
 </div>
 <script src="config.js"></script>
@@ -53,7 +53,7 @@
     var link = origin + "shop.html?shop=" + encodeURIComponent(slug);
     document.title = shop.name + " · QR";
     app.innerHTML =
-      '<a class="back" href="index.html" style="font-size:13px;font-weight:600;color:var(--muted)">← கடைகள்</a>' +
+      '<a class="back" href="shops.html" style="font-size:13px;font-weight:600;color:var(--muted)">← கடைகள்</a>' +
       "<h1>" + shop.name + "</h1>" +
       '<p class="sub">' + (shop.town || "") + " · ஸ்கேன் செய்து ஆர்டர் செய்யுங்கள்</p>" +
       '<div class="qrcard"><img src="qr/' + slug + '.png" alt="' + shop.name + ' QR"></div>' +

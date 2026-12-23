@@ -11,5 +11,5 @@ window.APP_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbwj5gZFt94mWVZJN1j_vzvyLzIx6ZKch9AabEp38AqU0uBPeBL4pOR6aWXXR9Ev5tfW/exec",
 
   // Where "← கடைகள்" and the home page live.
-  HOME: "index.html"
+  HOME: "shops.html"
 };
