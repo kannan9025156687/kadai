@@ -153,7 +153,7 @@
         "</div>" +
 
         '<p class="err" id="shopErr"></p>' +
-        '<button class="su-primary" id="saveShop">சேமி</button>' +
+        '<button type="button" class="su-primary" id="saveShop">சேமி</button>' +
         (isNew ? "" : '<button type="button" class="su-danger" id="delShop">இந்தக் கடையை நீக்கு</button>') +
       "</form>" +
       (isNew ? "" :
