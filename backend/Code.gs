@@ -251,7 +251,7 @@ function saveLead_(l) {
       }
     }
     var row = {
-      created_at: now_(),
+      created_at: new Date(),
       shop_name: shop,
       owner_name: owner,
       phone: phone,
