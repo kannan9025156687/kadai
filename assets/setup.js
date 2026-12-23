@@ -93,6 +93,13 @@
       '<div class="su-list">' + rows + "</div>" +
       '<button class="su-primary su-new" id="newShop">+ புதிய கடை</button>' +
       '<p class="su-note">ஒரு கடையைத் தட்டினால் அதை மாற்றலாம்.</p>';
+    document.querySelectorAll("[data-edit]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var slug = b.getAttribute("data-edit");
+        var s = state.shops.filter(function (x) { return String(x.slug) === slug; })[0];
+        if (s) editScreen(s); else toast("கடை கிடைக்கவில்லை");
+      });
+    });
     document.getElementById("newShop").addEventListener("click", function () { editScreen(null); });
   }
 
