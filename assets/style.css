@@ -451,10 +451,10 @@ input,textarea,select{font:inherit;color:inherit}
 .mk-plan.main{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:var(--shadow-2)}
 .mk-plan-tag{position:absolute;top:-9px;left:14px;background:var(--gold);color:#2A1608;font-size:9.5px;
   font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:999px}
-.mk-plan-amt{font-family:var(--font-display);font-size:30px;line-height:1.1;font-weight:700}
+.mk-plan-amt{font-family:"Inter",var(--font-body);font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
 .mk-plan-amt.small{font-size:24px;padding-top:6px}
 .mk-plan.main .mk-plan-amt{color:var(--gold)}
-.mk-rs{font-size:18px;margin-right:1px}
+.mk-rs{font-family:"Inter",var(--font-body);font-size:.66em;font-weight:600;margin-right:2px;letter-spacing:0}
 .mk-per{font-family:var(--font-body);font-size:11.5px;font-weight:500;color:var(--muted);margin-left:3px}
 .mk-plan.main .mk-per{color:rgba(255,255,255,.6)}
 .mk-plan-note{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
