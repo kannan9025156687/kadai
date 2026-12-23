@@ -1,13 +1,19 @@
 /**
  * KADAI - Apps Script web app
  *
- * GET  ?tab=shops|products          public catalogue (secret columns removed)
- * GET  ?action=orders&t=TOKEN       one shop's orders (token identifies the shop)
- * POST {action:'order', order:{...}}                  save a draft order
- * POST {action:'status', t, order_id, status}         draft -> arrived -> done
+ * Public
+ *   GET  ?tab=shops|products                      catalogue (secret columns removed)
+ *   GET  ?action=orders&t=TOKEN                   one shop's orders
+ *   POST {action:'order', order:{...}}            save a draft order
+ *   POST {action:'status', t, order_id, status}   draft -> arrived -> done
  *
- * A saved row is only a draft: the customer still has to press Send in
- * WhatsApp. The shop marks it arrived once the real message is in.
+ * Owner (every call carries the admin key "k")
+ *   GET  ?action=adminShops&k=KEY                 shops with tokens + products
+ *   POST {action:'saveShop', k, shop:{...}}       create or update a shop
+ *   POST {action:'deleteShop', k, slug}           remove a shop and its products
+ *   POST {action:'saveProduct', k, product:{...}} create or update an item
+ *   POST {action:'deleteProduct', k, shop, id}    remove an item
+ *   POST {action:'upload', k, slug, kind, data}   save a banner/logo image to Drive
  *
  * Deploy: Deploy > New deployment > Web app
  *         Execute as: Me   -   Who has access: Anyone
@@ -16,6 +22,7 @@
 var SHEET_ID = '1dhmJwVJYrHqBWl8Dtw5d41bkUX2ShaciVKRwLhc0B0w';
 var TABS = ['shops', 'products'];
 var ORDERS = 'orders';
+var SETTINGS = 'settings';
 var SITE = 'https://kannan9025156687.github.io/kadai/';
 var SECRET_COLS = ['token', 'orders_link', 'password_hash'];
 
@@ -25,6 +32,8 @@ function doGet(e) {
   try {
     if (p.action === 'orders') {
       out = listOrders_(String(p.t || ''), String(p.p || ''));
+    } else if (p.action === 'adminShops') {
+      out = isAdmin_(p.k) ? adminShops_() : { ok: false, error: 'bad key' };
     } else {
       var tab = p.tab ? String(p.tab).toLowerCase() : '';
       if (TABS.indexOf(tab) < 0) throw new Error('unknown tab');
@@ -40,11 +49,26 @@ function doGet(e) {
 function doPost(e) {
   var out;
   try {
-    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (body.action === 'order') out = saveOrder_(body.order || {});
-    else if (body.action === 'status') {
-      out = setStatus_(String(body.t || ''), String(body.p || ''), String(body.order_id || ''), String(body.status || ''));
-    } else out = { ok: false, error: 'unknown action' };
+    var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (b.action === 'order') {
+      out = saveOrder_(b.order || {});
+    } else if (b.action === 'status') {
+      out = setStatus_(String(b.t || ''), String(b.p || ''), String(b.order_id || ''), String(b.status || ''));
+    } else if (!isAdmin_(b.k)) {
+      out = { ok: false, error: 'bad key' };
+    } else if (b.action === 'saveShop') {
+      out = saveShop_(b.shop || {});
+    } else if (b.action === 'deleteShop') {
+      out = deleteShop_(String(b.slug || ''));
+    } else if (b.action === 'saveProduct') {
+      out = saveProduct_(b.product || {});
+    } else if (b.action === 'deleteProduct') {
+      out = deleteProduct_(String(b.product_shop || b.shop || ''), String(b.id || ''));
+    } else if (b.action === 'upload') {
+      out = { ok: true, url: saveImage_(String(b.data || ''), String(b.slug || 'shop'), String(b.kind || 'banner')) };
+    } else {
+      out = { ok: false, error: 'unknown action' };
+    }
   } catch (err) {
     out = { ok: false, error: String(err && err.message ? err.message : err) };
   }
@@ -62,7 +86,7 @@ function reply_(obj, cb) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/* ---------- reads ---------- */
+/* ---------- public reads ---------- */
 
 function readTab_(name) {
   var sh = sheet_(name);
@@ -121,7 +145,19 @@ function listOrders_(t, p) {
   };
 }
 
-/* ---------- writes ---------- */
+/* ---------- owner reads ---------- */
+
+function adminShops_() {
+  var shops = readTab_('shops');
+  var products = readTab_('products');
+  shops.forEach(function (s) {
+    s.products = products.filter(function (p) { return String(p.shop || '') === String(s.slug || ''); });
+    s.customer_link = SITE + 'shop.html?shop=' + encodeURIComponent(String(s.slug || ''));
+  });
+  return { ok: true, shops: shops };
+}
+
+/* ---------- order writes ---------- */
 
 function saveOrder_(o) {
   var id = String(o.order_id || '').trim();
@@ -141,18 +177,9 @@ function saveOrder_(o) {
       return it.qty + ' x ' + it.name + unit + ' = Rs ' + (Number(it.price || 0) * Number(it.qty || 0));
     }).join(' | ');
     sh.appendRow([
-      id,
-      String(o.shop || ''),
-      String(o.name || ''),
-      String(o.phone || ''),
-      String(o.address || ''),
-      String(o.note || ''),
-      items,
-      Number(o.total || 0),
-      now_(),
-      'draft',
-      '',
-      ''
+      id, String(o.shop || ''), String(o.name || ''), String(o.phone || ''),
+      String(o.address || ''), String(o.note || ''), items, Number(o.total || 0),
+      now_(), 'draft', '', ''
     ]);
     return { ok: true, order_id: id };
   } finally {
@@ -160,8 +187,6 @@ function saveOrder_(o) {
   }
 }
 
-// draft -> arrived -> done. Nothing here ever claims the shop received the
-// order: only the shopkeeper tapping "arrived" says that.
 function setStatus_(t, p, id, target) {
   var shop = auth_(t, p);
   if (!shop) return { ok: false, error: 'bad token' };
@@ -193,7 +218,170 @@ function setStatus_(t, p, id, target) {
   }
 }
 
-/* ---------- auth seam ---------- */
+/* ---------- shop + product writes ---------- */
+
+function saveShop_(s) {
+  var sh = sheet_('shops');
+  var values = sh.getDataRange().getValues();
+  var head = header_(values);
+  var iSlug = head.indexOf('slug');
+  var clean = plain_(s);
+  var slug = slugify_(clean.slug || clean.name_en || clean.name);
+  if (!slug) slug = 'shop-' + newToken_().slice(0, 6);
+
+  var rowIdx = -1;
+  for (var i = 1; i < values.length; i++) {
+    if (iSlug >= 0 && String(values[i][iSlug]) === slug) { rowIdx = i; break; }
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var token, link;
+    if (rowIdx > 0) {
+      var cur = {};
+      for (var j = 0; j < head.length; j++) cur[head[j]] = values[rowIdx][j];
+      token = String(cur.token || '').trim() || newToken_();
+      link = String(cur.orders_link || '').trim() || (SITE + 'orders.html?t=' + token);
+      var merged = {};
+      for (var k in cur) merged[k] = cur[k];
+      for (var k2 in clean) merged[k2] = clean[k2];
+      merged.slug = slug; merged.token = token; merged.orders_link = link;
+      sh.getRange(rowIdx + 1, 1, 1, head.length).setValues([row_(head, merged)]);
+    } else {
+      token = newToken_();
+      link = SITE + 'orders.html?t=' + token;
+      var o = plain_(s);
+      o.slug = slug; o.token = token; o.orders_link = link;
+      if (!String(o.open || '').trim()) o.open = 'YES';
+      sh.appendRow(row_(head, o));
+    }
+    return {
+      ok: true,
+      shop: {
+        slug: slug,
+        name: String(s.name || ''),
+        token: token,
+        orders_link: link,
+        customer_link: SITE + 'shop.html?shop=' + encodeURIComponent(slug)
+      }
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function deleteShop_(slug) {
+  if (!slug) return { ok: false, error: 'no slug' };
+  var shops = sheet_('shops');
+  var sv = shops.getDataRange().getValues();
+  var shHead = header_(sv);
+  var iSlug = shHead.indexOf('slug');
+  var removed = 0;
+  for (var i = sv.length - 1; i >= 1; i--) {
+    if (String(sv[i][iSlug]) === slug) { shops.deleteRow(i + 1); removed++; }
+  }
+  var prods = sheet_('products');
+  var pv = prods.getDataRange().getValues();
+  var pHead = header_(pv);
+  var iShop = pHead.indexOf('shop');
+  for (var j = pv.length - 1; j >= 1; j--) {
+    if (String(pv[j][iShop]) === slug) prods.deleteRow(j + 1);
+  }
+  return removed ? { ok: true } : { ok: false, error: 'not found' };
+}
+
+function saveProduct_(p) {
+  var sh = sheet_('products');
+  var values = sh.getDataRange().getValues();
+  var head = header_(values);
+  var iShop = head.indexOf('shop');
+  var iId = head.indexOf('id');
+  var clean = plain_(p);
+  var shop = String(clean.shop || '').trim();
+  if (!shop) return { ok: false, error: 'no shop' };
+  var id = String(clean.id || '').trim() || slugify_(clean.name_en || clean.name);
+  if (!id) id = 'p' + newToken_().slice(0, 6);
+
+  var rowIdx = -1;
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][iShop]) === shop && String(values[i][iId]) === id) { rowIdx = i; break; }
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (rowIdx > 0) {
+      var cur = {};
+      for (var j = 0; j < head.length; j++) cur[head[j]] = values[rowIdx][j];
+      for (var k in clean) cur[k] = clean[k];
+      cur.shop = shop; cur.id = id;
+      sh.getRange(rowIdx + 1, 1, 1, head.length).setValues([row_(head, cur)]);
+    } else {
+      var o = plain_(p);
+      o.shop = shop; o.id = id;
+      if (!String(o.available || '').trim()) o.available = 'YES';
+      sh.appendRow(row_(head, o));
+    }
+    return { ok: true, id: id };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function deleteProduct_(shop, id) {
+  if (!shop || !id) return { ok: false, error: 'no product' };
+  var sh = sheet_('products');
+  var values = sh.getDataRange().getValues();
+  var head = header_(values);
+  var iShop = head.indexOf('shop');
+  var iId = head.indexOf('id');
+  for (var i = values.length - 1; i >= 1; i--) {
+    if (String(values[i][iShop]) === shop && String(values[i][iId]) === id) {
+      sh.deleteRow(i + 1);
+      return { ok: true };
+    }
+  }
+  return { ok: false, error: 'not found' };
+}
+
+/* ---------- images ---------- */
+
+function saveImage_(dataUrl, slug, kind) {
+  var m = String(dataUrl || '').match(/^data:(image\/[a-z0-9+.-]+);base64,(.+)$/i);
+  if (!m) throw new Error('bad image');
+  var bytes = Utilities.base64Decode(m[2]);
+  var name = slug + '-' + kind + '-' + Date.now() + '.jpg';
+  var blob = Utilities.newBlob(bytes, m[1], name);
+  var file = folder_().createFile(blob);
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {}
+  return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w1600';
+}
+
+function folder_() {
+  var it = DriveApp.getFoldersByName('KADAI images');
+  return it.hasNext() ? it.next() : DriveApp.createFolder('KADAI images');
+}
+
+/* ---------- auth ---------- */
+
+function isAdmin_(k) {
+  var want = String(settings_().admin_key || '').trim();
+  return !!want && String(k || '').trim() === want;
+}
+
+function settings_() {
+  var out = {};
+  try {
+    var sh = sheet_(SETTINGS);
+    var v = sh.getDataRange().getValues();
+    for (var i = 0; i < v.length; i++) {
+      var key = String(v[i][0] || '').trim();
+      if (key) out[key] = v[i][1];
+    }
+  } catch (e) {}
+  return out;
+}
 
 // Every orders call comes through here. Today the token alone identifies the
 // shop; a per-shop password later means reading shops.password_hash and
@@ -217,6 +405,30 @@ function shopByToken_(t) {
 }
 
 /* ---------- helpers ---------- */
+
+function plain_(obj) {
+  var o = {};
+  for (var k in obj) {
+    if (SECRET_COLS.indexOf(k) >= 0) continue;
+    o[k] = obj[k] === null || obj[k] === undefined ? '' : obj[k];
+  }
+  return o;
+}
+
+function row_(head, obj) {
+  return head.map(function (h) {
+    var v = obj[h];
+    return v === null || v === undefined ? '' : v;
+  });
+}
+
+function slugify_(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+}
 
 function ensureTokens_(sh, head, values) {
   var ti = head.indexOf('token');
