@@ -107,4 +107,36 @@ Anyone). `config.js` holds its `/exec` URL. If `API_URL` is empty the site reads
 directly through Google's public JSON endpoint, which needs the Sheet to be shared as
 "anyone with the link — viewer".
 
-Not built yet (phase 2): logins, payments, an order dashboard, shop self-signup.
+## Orders (phase 2)
+
+Every order a customer places is written to the **orders** tab as well as opening
+WhatsApp. If the write fails the customer still gets WhatsApp - the save never blocks
+an order.
+
+| column | meaning |
+| --- | --- |
+| `order_id` | the id the customer sees, e.g. `AJ-261223-K7M4` |
+| `shop` | the shop's slug |
+| `name`, `phone`, `address`, `note` | what the customer typed |
+| `items` | `2 x Idly (4 nos) = Rs 60 | 1 x Dosai = Rs 50` |
+| `total` | order total |
+| `created_at` | `2026-12-23 10:28 IST` |
+| `status` | `new` or `done` |
+| `done_at` | when the shop tapped done |
+
+### Each shop's private order list
+
+Every shop has its own link, no password: `orders.html?t=<token>`. The token is a 40
+character random string in the `token` column of the **shops** tab, and the ready-made
+link sits next to it in `orders_link`. That link opens only that shop's orders, shows
+customer names and numbers on the page (never in the URL), and is marked `noindex` plus
+blocked in `robots.txt`.
+
+- A token only ever resolves to one shop; there is no endpoint that returns every shop's
+  orders, and the public `tab=shops` response has `token` and `orders_link` removed.
+- Adding a shop needs no extra work: the first time the site reads the shops tab, an
+  empty `token`/`orders_link` pair is filled in automatically.
+- Treat the link like a key. Anyone who has it can see and close that shop's orders.
+
+Not built yet: logins, online payments, shop self-signup, editing the menu from the order
+page, and printing.

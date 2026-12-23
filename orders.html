@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ஆர்டர் பட்டியல்</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#22150C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322150C'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23E0A030' text-anchor='middle'%3E%E0%AE%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="page-orders" data-theme="saffron">
+
+<header class="ord-head">
+  <div class="ord-head-in">
+    <div>
+      <p class="ord-kicker" id="shopName">கடை</p>
+      <h1>ஆர்டர் பட்டியல்</h1>
+    </div>
+    <button class="ord-refresh" id="refresh" aria-label="புதுப்பி">↻</button>
+  </div>
+</header>
+
+<main class="ord-main" id="app" aria-live="polite">
+  <div class="ord-loading">ஏற்றுகிறது…</div>
+</main>
+
+<footer class="ord-foot">
+  <p>இந்தப் பக்கத்தை யாருக்கும் அனுப்ப வேண்டாம். இந்த லிங்க் இந்தக் கடையின் ஆர்டர்களை மட்டுமே காட்டும்.</p>
+  <p class="ord-brand">KADAI · கடை</p>
+</footer>
+
+<script src="config.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/orders.js"></script>
+</body>
+</html>

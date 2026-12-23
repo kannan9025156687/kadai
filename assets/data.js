@@ -94,6 +94,28 @@
     });
   }
 
+  function apiQuery(params) {
+    return Object.keys(params).map(function (k) {
+      return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+    }).join("&");
+  }
+
+  // GET against the web app; falls back to JSONP if fetch is blocked.
+  function api(params) {
+    var url = CFG.API_URL + "?" + apiQuery(params);
+    return fetch(url, { cache: "no-store" }).then(function (r) { return r.json(); })
+      .catch(function () { return jsonp(url); });
+  }
+
+  // POST against the web app (text/plain keeps it a simple request, no preflight).
+  function post(payload) {
+    return fetch(CFG.API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+  }
+
   function readTab(tab) {
     return CFG.API_URL ? viaAppsScript({ tab: tab }).then(function (r) { return r.rows; })
                        : viaSheet(tab);
@@ -201,6 +223,9 @@
     getShop: getShop,
     money: money,
     prettyPhone: prettyPhone,
-    waNumber: waNumber
+    waNumber: waNumber,
+    api: api,
+    post: post,
+    apiUrl: CFG.API_URL
   };
 })();

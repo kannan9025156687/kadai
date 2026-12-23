@@ -273,6 +273,41 @@
     return out.join("\n");
   }
 
+  // The order is saved to the shop's Sheet, but the customer must never be
+  // held up or blocked by that: the WhatsApp hand-off always happens.
+  function saveOrder(t) {
+    var body = JSON.stringify({
+      action: "order",
+      order: {
+        order_id: state.orderId,
+        shop: state.shop.slug,
+        name: $("f-name").value.trim(),
+        phone: $("f-phone").value.trim(),
+        address: $("f-addr").value.trim(),
+        note: $("f-note").value.trim(),
+        total: t.sum,
+        items: t.lines.map(function (l) {
+          return { name: l.it.name, unit: l.it.unit, qty: l.qty, price: l.it.price };
+        })
+      }
+    });
+    try {
+      if (navigator.sendBeacon) {
+        var ok = navigator.sendBeacon(Kadai.apiUrl, new Blob([body], { type: "text/plain;charset=UTF-8" }));
+        if (ok) return;
+      }
+    } catch (e) {}
+    try {
+      fetch(Kadai.apiUrl, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: body
+      });
+    } catch (e) {}
+  }
+
   function orderNow() {
     var t = totals();
     if (!t.count) return;
@@ -286,6 +321,8 @@
 
     if (!state.orderId) state.orderId = newOrderId();
     rememberWho();
+
+    saveOrder(t);
 
     var text = buildMessage(t);
     var href = "https://wa.me/" + Kadai.waNumber(state.shop.whatsapp) + "?text=" + encodeURIComponent(text);
