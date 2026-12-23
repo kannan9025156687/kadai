@@ -92,11 +92,7 @@
     Kadai.post({ action: "done", t: token, order_id: id }).then(function (res) {
       state.busy = false;
       if (res && res.ok) {
-        state.orders = state.orders.map(function (o) {
-          if (o.id === id) o.status = "done", o.done_at = new Date().toISOString();
-          return o;
-        });
-        render();
+        load();               // re-read from the Sheet so the time shown is the shop's own
       } else {
         btn.disabled = false;
         btn.textContent = "மீண்டும் முயற்சி";
