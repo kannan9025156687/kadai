@@ -173,7 +173,7 @@
     bar.classList.add("show");
     $("barN").textContent = t.count;
     $("barTotal").textContent = Kadai.money(t.sum);
-    $("barSub").textContent = t.count === 1 ? "1 பொருள் · கார்ட் பார்க்க" : t.count + " பொருட்கள் · கார்ட் பார்க்க";
+    $("barSub").textContent = t.count === 1 ? "1 பொருள் · ஆர்டர் பார்க்க" : t.count + " பொருட்கள் · ஆர்டர் பார்க்க";
   }
 
   /* ---------- cart sheet ---------- */
@@ -181,7 +181,7 @@
     var t = totals();
     var body = $("sheetBody");
     if (!t.count) {
-      body.innerHTML = '<p class="cart-empty">கார்ட் காலியாக உள்ளது.<br>மெனுவில் இருந்து பொருட்களைச் சேர்க்கவும்.</p>';
+      body.innerHTML = '<p class="cart-empty">ஆர்டர் காலியாக உள்ளது.<br>மெனுவில் இருந்து பொருட்களைச் சேர்க்கவும்.</p>';
       return;
     }
     var who = loadWho();
@@ -323,7 +323,7 @@
     var el = e.target.closest("[data-add],[data-inc],[data-dec],[data-cat],#openCart,#closeCart,#sheetBack");
     if (!el) return;
     var id;
-    if ((id = el.getAttribute("data-add"))) { state.cart[id] = 1; changed(id); toast("கார்ட்டில் சேர்க்கப்பட்டது"); }
+    if ((id = el.getAttribute("data-add"))) { state.cart[id] = 1; changed(id); toast("ஆர்டரில் சேர்க்கப்பட்டது"); }
     else if ((id = el.getAttribute("data-inc"))) { state.cart[id] = (state.cart[id] || 0) + 1; changed(id); }
     else if ((id = el.getAttribute("data-dec"))) {
       var q = (state.cart[id] || 0) - 1;
@@ -397,9 +397,9 @@
     if (Object.keys(state.cart).length && !state.orderId) state.orderId = newOrderId();
     $("sheetWrap").innerHTML =
       '<div class="sheet-back" id="sheetBack"></div>' +
-      '<div class="sheet" role="dialog" aria-modal="true" aria-label="உங்கள் கார்ட்">' +
+      '<div class="sheet" role="dialog" aria-modal="true" aria-label="உங்கள் ஆர்டர்">' +
         '<div class="sheet-grip"><i></i></div>' +
-        '<div class="sheet-h"><h2>உங்கள் கார்ட்</h2>' +
+        '<div class="sheet-h"><h2>உங்கள் ஆர்டர்</h2>' +
         '<button class="sheet-x" id="closeCart" aria-label="மூடு">✕</button></div>' +
         '<div class="sheet-body" id="sheetBody"></div>' +
       "</div>";
